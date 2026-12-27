@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en-GB" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Bertie">
+<meta name="theme-color" content="#1f6f43">
+<link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAACwklEQVR42u3dMU4CURCAYcG9B5ZewAMQ7a29gR22nMDW0htY25NwAC9g6UVMLEyIQQR2UZl58/2VQWLk7bezDyE4mswuT6RNjS2B4BAcgkNwCA7BITgEh+AQHBIcgkNwCA7BITgEh+AQHIJDgkNwCA7BITgEh+AQHIJDcEhwCA7BITgEh+AQHIJDrdRZglVvD4v1m16nZ4+ncOgHMbfvn18UVAIHJfYcv6pkBcXkUNFBAgclcFBiz2FTYnIYJHBQAgclcCiZEhtSW1eTwyCBgxI4KLHnoOSomxKTwyCBgxI42s7k0JFNwIEFHEzAwQQcTMCBBRxMBA8OJuBgAg4m4MACDibgYAIOJuDAAg4m4GCi7meCeYPx1s6XlR89HIJDcAgOwSE4BIfgEByCQ3BIcAgOwSE4BIfgEByCQ3AIDgkOwSE4BIfgEByCQ3AIDsEhwSE4BIfgEByCQ3AIDsGh9mvnE4zfHhbfbzy7u3KMS+PYyOLrtxApelnZIqPXfdQajv2POh+1cPQ93nxUwTHsSPPhqawK4zhkABgeJofg0F9W8X+83VxfHH7np+cXONRbWDNu4PgPN0m5dG2crLl+8yxWuowm5sv5/fR+2E+bL+dxHlFwJZ05QUkaHHuaGDY8IoyNRErGoRao17Toe6TDyjhkEUrgGLYi+x/vFDKiXVLH2c+VfY56LhlxRkjXwCnyeew3bkEyslhbnyPuQrrsMppxENCHF94UD0eFP2NkXyuTQ1E3pKFqddeSb3JUeD9E9rVyWVFIHIZH8FUal33kZOxsNJldVn62hkWCPYcREnA1okwOIyTgSRIOR00lMQdnXBwVlAS/mCbA0Z6SLBusTDjyWkm63U6MIyyXZp55NYXjP91UeO5dBYcG5IU3wSE4BIfgEByCQ3AIDsEhOCQ4BIfgEByCQ3AIDsEhOASHBId29wGAk+YWyzTbiAAAAABJRU5ErkJggg==">
+<link rel="icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAACwklEQVR42u3dMU4CURCAYcG9B5ZewAMQ7a29gR22nMDW0htY25NwAC9g6UVMLEyIQQR2UZl58/2VQWLk7bezDyE4mswuT6RNjS2B4BAcgkNwCA7BITgEh+AQHBIcgkNwCA7BITgEh+AQHIJDgkNwCA7BITgEh+AQHIJDcEhwCA7BITgEh+AQHIJDrdRZglVvD4v1m16nZ4+ncOgHMbfvn18UVAIHJfYcv6pkBcXkUNFBAgclcFBiz2FTYnIYJHBQAgclcCiZEhtSW1eTwyCBgxI4KLHnoOSomxKTwyCBgxI42s7k0JFNwIEFHEzAwQQcTMCBBRxMBA8OJuBgAg4m4MACDibgYAIOJuDAAg4m4GCi7meCeYPx1s6XlR89HIJDcAgOwSE4BIfgEByCQ3BIcAgOwSE4BIfgEByCQ3AIDgkOwSE4BIfgEByCQ3AIDsEhwSE4BIfgEByCQ3AIDsGh9mvnE4zfHhbfbzy7u3KMS+PYyOLrtxApelnZIqPXfdQajv2POh+1cPQ93nxUwTHsSPPhqawK4zhkABgeJofg0F9W8X+83VxfHH7np+cXONRbWDNu4PgPN0m5dG2crLl+8yxWuowm5sv5/fR+2E+bL+dxHlFwJZ05QUkaHHuaGDY8IoyNRErGoRao17Toe6TDyjhkEUrgGLYi+x/vFDKiXVLH2c+VfY56LhlxRkjXwCnyeew3bkEyslhbnyPuQrrsMppxENCHF94UD0eFP2NkXyuTQ1E3pKFqddeSb3JUeD9E9rVyWVFIHIZH8FUal33kZOxsNJldVn62hkWCPYcREnA1okwOIyTgSRIOR00lMQdnXBwVlAS/mCbA0Z6SLBusTDjyWkm63U6MIyyXZp55NYXjP91UeO5dBYcG5IU3wSE4BIfgEByCQ3AIDsEhOCQ4BIfgEByCQ3AIDsEhOASHBId29wGAk+YWyzTbiAAAAABJRU5ErkJggg==">
+<title>Bertie</title>
+<style>
+:root{
+  --green:#1f6f43; --green2:#2e8b57; --gold:#e0b22e; --bg:#f2f5f1; --card:#ffffff; --text:#14231a;
+  --muted:#667a6d; --line:#dfe7e1; --red:#c0392b; --amber:#d68910; --ok:#1e8449; --chip:#e8f1ea;
+  --shadow:0 1px 2px rgba(0,0,0,.06),0 4px 14px rgba(0,0,0,.06);
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0f1712; --card:#18231c; --text:#e8f0ea; --muted:#9bb0a2; --line:#2a3a30; --chip:#213026;
+    --shadow:0 1px 2px rgba(0,0,0,.4); }
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);
+  font:16px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif}
+header{background:linear-gradient(160deg,var(--green),#174f31);color:#fff;
+  padding:calc(env(safe-area-inset-top) + 14px) 20px 22px}
+header .row{display:flex;align-items:center;gap:12px}
+header img{inline-size:40px;block-size:40px;border-radius:10px}
+header h1{margin:0;font-size:22px;letter-spacing:.2px}
+header p{margin:2px 0 0;opacity:.8;font-size:13px}
+main{padding:14px 14px calc(env(safe-area-inset-bottom) + 96px);max-inline-size:640px;margin:0 auto}
+.card{background:var(--card);border-radius:16px;padding:16px;margin-block-end:12px;box-shadow:var(--shadow)}
+.card h2{margin:0 0 10px;font-size:13px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);font-weight:600}
+.big{font-size:22px;font-weight:700;margin:0}
+.sub{color:var(--muted);font-size:14px;margin:4px 0 0}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600;background:var(--chip);color:var(--green2)}
+.pill.paused{background:#fbeee0;color:var(--amber)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:15px;margin-block-start:12px}
+.kv span:nth-child(odd){color:var(--muted)}
+.count{font-variant-numeric:tabular-nums;font-size:15px;margin-block-start:10px;color:var(--green2);font-weight:600}
+button{font:inherit}
+.btn{display:block;inline-size:100%;border:0;border-radius:14px;padding:15px;font-size:17px;font-weight:600;
+  background:var(--green);color:#fff;margin-block-start:10px;cursor:pointer}
+.btn.secondary{background:var(--chip);color:var(--green2)}
+.btn.danger{background:var(--red)}
+.btn:disabled{opacity:.5}
+.seg{display:flex;background:var(--chip);border-radius:12px;padding:3px;gap:3px}
+.seg button{flex:1;border:0;border-radius:10px;padding:10px 6px;background:transparent;color:var(--text);font-weight:600;font-size:15px}
+.seg button.on{background:var(--card);box-shadow:var(--shadow);color:var(--green2)}
+.seg button.on.live{background:var(--red);color:#fff}
+label.f{display:block;font-size:13px;color:var(--muted);margin:14px 0 6px;font-weight:600}
+input[type=text],input[type=date],input[type=time],input[type=password]{inline-size:100%;padding:12px;border-radius:12px;
+  border:1px solid var(--line);background:var(--bg);color:var(--text);font:inherit;font-size:16px;min-block-size:46px}
+.hint{font-size:13px;color:var(--muted);margin:6px 0 0}
+.golfer{display:flex;align-items:center;gap:12px;padding:11px 2px;border-block-end:1px solid var(--line)}
+.golfer:last-child{border:0}
+.golfer input[type=checkbox]{inline-size:22px;block-size:22px;accent-color:var(--green)}
+.golfer .n{flex:1}
+.golfer input[type=text]{flex:1}
+.run{display:flex;gap:12px;padding:12px 0;border-block-end:1px solid var(--line);align-items:flex-start}
+.run:last-child{border:0}
+.dot{flex:none;inline-size:30px;block-size:30px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:15px;font-weight:700}
+.dot.ok{background:var(--ok)} .dot.bad{background:var(--red)} .dot.warn{background:var(--amber)} .dot.run{background:var(--gold)} .dot.grey{background:#95a5a6}
+.run .t{font-weight:600}
+.run .m{font-size:14px;color:var(--muted);margin-block-start:2px;word-break:break-word}
+.run a{color:var(--green2);font-size:13px;text-decoration:none}
+.switch{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.toggle{position:relative;inline-size:52px;block-size:32px;border-radius:999px;background:#c8d3cc;border:0;flex:none}
+.toggle::after{content:"";position:absolute;inset-block-start:3px;inset-inline-start:3px;inline-size:26px;block-size:26px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.toggle.on{background:var(--ok)} .toggle.on::after{transform:translateX(20px)}
+nav{position:fixed;inset-inline:0;inset-block-end:0;background:var(--card);border-block-start:1px solid var(--line);
+  display:flex;padding:6px 6px calc(env(safe-area-inset-bottom) + 6px)}
+nav button{flex:1;border:0;background:none;color:var(--muted);font-size:11px;font-weight:600;padding:6px 0;display:flex;flex-direction:column;align-items:center;gap:3px}
+nav button svg{inline-size:24px;block-size:24px}
+nav button.on{color:var(--green2)}
+.hide{display:none!important}
+.toast{position:fixed;inset-inline:16px;inset-block-end:calc(env(safe-area-inset-bottom) + 84px);background:#14231a;color:#fff;padding:13px 16px;
+  border-radius:14px;font-size:15px;box-shadow:0 6px 24px rgba(0,0,0,.25);transform:translateY(160%);transition:transform .25s;z-index:9}
+.toast.show{transform:none}
+.spin{display:inline-block;inline-size:14px;block-size:14px;border:2px solid currentColor;border-inline-end-color:transparent;border-radius:50%;animation:s 1s linear infinite;vertical-align:-2px}
+@keyframes s{to{transform:rotate(360deg)}}
+.err{color:var(--red);font-size:14px;margin-block-start:8px}
+.steps{padding-inline-start:20px;margin:6px 0;font-size:14px}
+.steps li{margin-block-end:6px}
+</style>
+</head>
+<body>
+<header>
+  <div class="row">
+    <img alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAACwklEQVR42u3dMU4CURCAYcG9B5ZewAMQ7a29gR22nMDW0htY25NwAC9g6UVMLEyIQQR2UZl58/2VQWLk7bezDyE4mswuT6RNjS2B4BAcgkNwCA7BITgEh+AQHBIcgkNwCA7BITgEh+AQHIJDgkNwCA7BITgEh+AQHIJDcEhwCA7BITgEh+AQHIJDrdRZglVvD4v1m16nZ4+ncOgHMbfvn18UVAIHJfYcv6pkBcXkUNFBAgclcFBiz2FTYnIYJHBQAgclcCiZEhtSW1eTwyCBgxI4KLHnoOSomxKTwyCBgxI42s7k0JFNwIEFHEzAwQQcTMCBBRxMBA8OJuBgAg4m4MACDibgYAIOJuDAAg4m4GCi7meCeYPx1s6XlR89HIJDcAgOwSE4BIfgEByCQ3BIcAgOwSE4BIfgEByCQ3AIDgkOwSE4BIfgEByCQ3AIDsEhwSE4BIfgEByCQ3AIDsGh9mvnE4zfHhbfbzy7u3KMS+PYyOLrtxApelnZIqPXfdQajv2POh+1cPQ93nxUwTHsSPPhqawK4zhkABgeJofg0F9W8X+83VxfHH7np+cXONRbWDNu4PgPN0m5dG2crLl+8yxWuowm5sv5/fR+2E+bL+dxHlFwJZ05QUkaHHuaGDY8IoyNRErGoRao17Toe6TDyjhkEUrgGLYi+x/vFDKiXVLH2c+VfY56LhlxRkjXwCnyeew3bkEyslhbnyPuQrrsMppxENCHF94UD0eFP2NkXyuTQ1E3pKFqddeSb3JUeD9E9rVyWVFIHIZH8FUal33kZOxsNJldVn62hkWCPYcREnA1okwOIyTgSRIOR00lMQdnXBwVlAS/mCbA0Z6SLBusTDjyWkm63U6MIyyXZp55NYXjP91UeO5dBYcG5IU3wSE4BIfgEByCQ3AIDsEhOCQ4BIfgEByCQ3AIDsEhOASHBId29wGAk+YWyzTbiAAAAABJRU5ErkJggg==">
+    <div><h1>Bertie</h1><p>Winter Hill tee-time booker</p></div>
+  </div>
+</header>
+
+<main>
+  <!-- SET-UP -->
+  <section id="v-setup" class="hide">
+    <div class="card">
+      <h2>Connect to GitHub</h2>
+      <p class="sub">One-off. Your key is kept on this iPhone only.</p>
+      <label class="f" for="s-owner">GitHub username</label>
+      <input id="s-owner" type="text" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="e.g. jamesbowles">
+      <label class="f" for="s-repo">Repository</label>
+      <input id="s-repo" type="text" autocapitalize="off" autocorrect="off" spellcheck="false" value="bertie">
+      <label class="f" for="s-token">Access key (fine-grained token)</label>
+      <input id="s-token" type="password" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="github_pat_…">
+      <button class="btn" id="s-connect">Connect</button>
+      <div class="err" id="s-err"></div>
+    </div>
+  </section>
+
+  <!-- HOME -->
+  <section id="v-home" class="hide">
+    <div class="card">
+      <h2>Next automatic booking</h2>
+      <div id="h-next"></div>
+    </div>
+    <div class="card">
+      <h2>Latest run</h2>
+      <div id="h-last"><span class="spin"></span></div>
+    </div>
+    <div class="card">
+      <h2>Quick actions</h2>
+      <button class="btn secondary" id="h-test">Run a test now</button>
+      <button class="btn secondary" id="h-pause">Pause</button>
+    </div>
+  </section>
+
+  <!-- BOOK -->
+  <section id="v-book" class="hide">
+    <div class="card">
+      <h2>Run Bertie</h2>
+      <label class="f">Mode</label>
+      <div class="seg" id="b-mode"><button data-v="test" class="on">Test (no booking)</button><button data-v="live">Book for real</button></div>
+      <label class="f">When</label>
+      <div class="seg" id="b-when"><button data-v="now" class="on">Now</button><button data-v="midnight">Tonight 00:00:01</button></div>
+      <p class="hint" id="b-when-hint"></p>
+      <label class="f" for="b-date">Play date</label>
+      <input id="b-date" type="date">
+      <p class="hint" id="b-date-hint"></p>
+      <label class="f" for="b-time">Preferred tee time</label>
+      <input id="b-time" type="time" step="480">
+      <p class="hint">Bertie also tries times up to 30 minutes either side.</p>
+      <label class="f">Golfers</label>
+      <div id="b-golfers"></div>
+      <button class="btn" id="b-go">Run test</button>
+      <div class="err" id="b-err"></div>
+    </div>
+  </section>
+
+  <!-- HISTORY -->
+  <section id="v-hist" class="hide">
+    <div class="card">
+      <h2>Recent runs</h2>
+      <div id="r-list"><span class="spin"></span></div>
+      <button class="btn secondary" id="r-refresh">Refresh</button>
+    </div>
+  </section>
+
+  <!-- SETTINGS -->
+  <section id="v-set" class="hide">
+    <div class="card">
+      <div class="switch">
+        <div><div class="t" style="font-weight:600">Weekly booking</div><div class="sub" id="c-en-sub"></div></div>
+        <button class="toggle" id="c-enabled" aria-label="Weekly booking on or off"></button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Weekly golfers</h2>
+      <div id="c-golfers"></div>
+      <p class="hint">Full names exactly as in Golfmanager. Leave a box empty to book fewer.</p>
+      <label class="f" for="c-time">Preferred tee time</label>
+      <input id="c-time" type="time" step="480">
+      <p class="hint" id="c-alt"></p>
+      <button class="btn" id="c-save">Save settings</button>
+      <div class="err" id="c-err"></div>
+    </div>
+    <div class="card">
+      <h2>Connection</h2>
+      <p class="sub" id="c-conn"></p>
+      <button class="btn secondary" id="c-open">Open in GitHub</button>
+      <button class="btn danger" id="c-logout">Disconnect this iPhone</button>
+    </div>
+  </section>
+</main>
+
+<nav id="nav" class="hide">
+  <button data-v="home" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</button>
+  <button data-v="book"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 21V3"/><path d="M6 4h11l-3 4 3 4H6"/></svg>Book</button>
+  <button data-v="hist"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>History</button>
+  <button data-v="set"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings</button>
+</nav>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+const WF = "bertie.yml";
+const $ = id => document.getElementById(id);
+const S = { owner: "", repo: "", token: "", branch: "main", cfg: null, sha: null, runs: [], mode: "test", when: "now" };
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+// ---------- dates (the phone is on UK time)
+const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+const nice = d => `${DAYS[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
+const fromIso = s => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
+const isWeekend = d => d.getDay() === 0 || d.getDay() === 6;
+function nextRelease(now) { // next Saturday 00:00:01 after now
+  const r = new Date(now); r.setHours(0, 0, 1, 0);
+  while (r.getDay() !== 6 || r <= now) r.setDate(r.getDate() + 1);
+  return r;
+}
+function altTimes(t) { // same rule as Bertie: every 8 minutes within 30, nearest first, later first
+  const [h, m] = t.split(":").map(Number), base = h * 60 + m, out = [];
+  for (let k = 1; k <= 3; k++) for (const s of [1, -1]) {
+    const v = base + s * k * 8; out.push(`${String(Math.floor(v / 60)).padStart(2, "0")}:${String(v % 60).padStart(2, "0")}`);
+  }
+  return out;
+}
+const ago = s => {
+  const d = new Date(s), mins = Math.round((Date.now() - d) / 60000);
+  if (mins < 1) return "just now"; if (mins < 60) return `${mins} min ago`;
+  if (mins < 24 * 60) return `${Math.round(mins / 60)} h ago`;
+  return `${DAYS[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]} ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+};
+
+// ---------- GitHub API
+async function gh(path, opts = {}) {
+  const headers = { Authorization: `Bearer ${S.token}`, Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28" };
+  if (opts.body) headers["Content-Type"] = "application/json";
+  const r = await fetch(`https://api.github.com/repos/${S.owner}/${S.repo}${path}`, { ...opts, headers, cache: "no-store" });
+  if (!r.ok) {
+    let m = r.statusText; try { m = (await r.json()).message || m; } catch (e) { /* no body */ }
+    if (r.status === 401) m = "The access key was refused - it may have expired.";
+    if (r.status === 404) m = "Not found - check the username, repository name and the key's repository access.";
+    if (r.status === 403) m = `GitHub said no: ${m}. Check the key's permissions (Actions and Contents: Read and write).`;
+    throw new Error(m);
+  }
+  return r.status === 204 ? null : r.json();
+}
+const b64dec = b => new TextDecoder().decode(Uint8Array.from(atob(b.replace(/\s/g, "")), c => c.charCodeAt(0)));
+const b64enc = s => { let bin = ""; new TextEncoder().encode(s).forEach(b => bin += String.fromCharCode(b)); return btoa(bin); };
+
+async function loadConfig() {
+  const f = await gh(`/contents/config.json?ref=${encodeURIComponent(S.branch)}`);
+  S.cfg = JSON.parse(b64dec(f.content)); S.sha = f.sha;
+}
+async function saveConfig(message) {
+  const text = JSON.stringify(S.cfg, null, 2) + "\n";
+  const r = await gh("/contents/config.json", { method: "PUT", body: JSON.stringify({ message, content: b64enc(text), sha: S.sha, branch: S.branch }) });
+  S.sha = r.content.sha;
+}
+async function loadRuns() {
+  const r = await gh(`/actions/workflows/${WF}/runs?per_page=12`);
+  S.runs = r.workflow_runs || [];
+  await Promise.all(S.runs.slice(0, 8).map(async run => {
+    if (run.status !== "completed") return;
+    try {
+      const jobs = await gh(`/actions/runs/${run.id}/jobs`);
+      const job = (jobs.jobs || [])[0]; if (!job) return;
+      const anns = await gh(`/check-runs/${job.id}/annotations`);
+      const a = anns.find(x => (x.title || "").startsWith("Bertie")) || anns.find(x => !/exit code/i.test(x.message || ""));
+      if (a) run._result = { title: a.title || "", message: a.message || "", level: a.annotation_level };
+    } catch (e) { /* result text is optional */ }
+  }));
+}
+async function dispatch(inputs) {
+  await gh(`/actions/workflows/${WF}/dispatches`, { method: "POST", body: JSON.stringify({ ref: S.branch, inputs }) });
+}
+
+// ---------- UI helpers
+function toast(msg) { const t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("show"), 3500); }
+function show(view) {
+  for (const v of ["setup", "home", "book", "hist", "set"]) $(`v-${v}`).classList.toggle("hide", v !== view);
+  document.querySelectorAll("#nav button").forEach(b => b.classList.toggle("on", b.dataset.v === view));
+  window.scrollTo(0, 0);
+}
+function runBadge(run) {
+  if (run.status !== "completed") return ["run", "…"];
+  const t = (run._result?.title || "").toUpperCase();
+  if (/MISSED|STOPPED|ERROR/.test(t) || run.conclusion === "failure") return ["bad", "!"];
+  if (/CHECK/.test(t)) return ["warn", "?"];
+  if (run.conclusion === "cancelled") return ["grey", "×"];
+  return ["ok", "✓"];
+}
+function runHtml(run) {
+  const [cls, sym] = runBadge(run);
+  const title = run._result?.title || (run.event === "schedule" ? "Weekly booking" : (run.display_title || "Bertie"));
+  let msg = run._result?.message || "";
+  if (run.status !== "completed") msg = run.status === "queued" ? "Waiting for GitHub to start it" : "Running now - the result will appear here";
+  else if (!msg) msg = run.conclusion === "success" ? "Finished" : "Did not finish - open the run for details";
+  return `<div class="run"><div class="dot ${cls}">${sym}</div><div style="flex:1">
+    <div class="t">${esc(title)}</div><div class="m">${esc(msg)}</div>
+    <div class="m">${esc(run.event === "schedule" ? "Weekly" : run.display_title || "")} · ${esc(ago(run.created_at))} · <a href="${esc(run.html_url)}" target="_blank" rel="noopener">Open</a></div>
+  </div></div>`;
+}
+function golfersOf(cfg) { return (cfg?.players || []).map(p => p.name); }
+
+function renderHome() {
+  const c = S.cfg, now = new Date(), rel = nextRelease(now), play = addDays(rel, c?.days_ahead ?? 21);
+  const signIn = addDays(rel, -1); signIn.setHours(23, 55, 0, 0);
+  const on = c ? c.enabled !== false : true;
+  const ms = rel - now, h = Math.floor(ms / 3600000), d = Math.floor(h / 24);
+  $("h-next").innerHTML = `
+    <span class="pill ${on ? "" : "paused"}">${on ? "ON" : "PAUSED"}</span>
+    <p class="big" style="margin-top:10px">${esc(nice(play))}</p>
+    <p class="sub">${esc(c ? (isWeekend(play) ? c.weekend_category : c.weekday_category) || "" : "")}</p>
+    <div class="kv">
+      <span>Tee time</span><span>${esc(c?.preferred_time || "08:48")} (or nearest free)</span>
+      <span>Golfers</span><span>${esc(golfersOf(c).join(", "))}</span>
+      <span>Signs in</span><span>${esc(DAYS[signIn.getDay()])} ${signIn.getDate()} ${MONTHS[signIn.getMonth()]}, 23:55</span>
+      <span>Books at</span><span>00:00:01</span>
+    </div>
+    <div class="count">${on ? (d > 0 ? `In ${d} day${d > 1 ? "s" : ""} ${h % 24} h` : `In ${h} h ${Math.floor(ms / 60000) % 60} min`) : "Paused - turn it back on in Settings"}</div>`;
+  $("h-pause").textContent = on ? "Pause weekly booking" : "Turn weekly booking back on";
+  const last = S.runs[0];
+  $("h-last").innerHTML = last ? runHtml(last) : `<p class="sub">No runs yet.</p>`;
+}
+function renderHistory() {
+  $("r-list").innerHTML = S.runs.length ? S.runs.map(runHtml).join("") : `<p class="sub">No runs yet.</p>`;
+}
+function renderBook() {
+  const now = new Date();
+  const def = S.when === "now" ? addDays(now, 21) : addDays(now, 22);
+  if (!$("b-date").dataset.touched) $("b-date").value = iso(def);
+  if (!$("b-time").dataset.touched) $("b-time").value = S.cfg?.preferred_time || "08:48";
+  const pd = $("b-date").value ? fromIso($("b-date").value) : def;
+  $("b-date-hint").textContent = `${nice(pd)} · ${isWeekend(pd) ? "Member - 18H - Weekend" : "Member - 18H - Weekday"}`;
+  $("b-when-hint").textContent = S.when === "now"
+    ? "Starts in about a minute; the result arrives 2-4 minutes later."
+    : "Signs in at 23:55 tonight and books at 00:00:01. Start it after 18:30.";
+  if (!$("b-golfers").dataset.done) {
+    $("b-golfers").innerHTML = golfersOf(S.cfg).map((n, i) =>
+      `<label class="golfer"><input type="checkbox" checked data-i="${i}"><span class="n">${esc(n)}</span></label>`).join("");
+    $("b-golfers").dataset.done = "1";
+  }
+  document.querySelectorAll("#b-mode button").forEach(b => b.classList.toggle("on", b.dataset.v === S.mode));
+  document.querySelectorAll("#b-mode button").forEach(b => b.classList.toggle("live", b.dataset.v === "live"));
+  document.querySelectorAll("#b-when button").forEach(b => b.classList.toggle("on", b.dataset.v === S.when));
+  $("b-go").textContent = S.mode === "live" ? "Book it" : "Run test";
+  $("b-go").classList.toggle("danger", S.mode === "live");
+}
+function renderSettings() {
+  const c = S.cfg; if (!c) return;
+  const on = c.enabled !== false;
+  $("c-enabled").classList.toggle("on", on);
+  $("c-en-sub").textContent = on ? "Every Friday night, 00:00:01 release" : "Paused - no bookings until you turn it on";
+  const names = golfersOf(c);
+  $("c-golfers").innerHTML = [0, 1, 2, 3].map(i =>
+    `<div class="golfer"><span class="pill">${i + 1}</span><input type="text" data-i="${i}" value="${esc(names[i] || "")}" placeholder="Golfer ${i + 1}" autocapitalize="words"></div>`).join("");
+  $("c-time").value = c.preferred_time || "08:48";
+  $("c-alt").textContent = "Then tries: " + altTimes($("c-time").value).join(", ");
+  $("c-conn").textContent = `${S.owner}/${S.repo} (${S.branch})`;
+}
+async function refreshAll(quiet) {
+  try {
+    await Promise.all([loadConfig(), loadRuns()]);
+    renderHome(); renderHistory(); renderSettings(); renderBook();
+  } catch (e) { if (!quiet) toast(e.message); $("h-last").innerHTML = `<p class="err">${esc(e.message)}</p>`; }
+}
+function pollSoon() { [4000, 12000, 30000, 60000, 120000, 200000, 300000].forEach(ms => setTimeout(() => refreshAll(true), ms)); }
+
+// ---------- actions
+async function connect() {
+  $("s-err").textContent = "";
+  S.owner = $("s-owner").value.trim(); S.repo = $("s-repo").value.trim(); S.token = $("s-token").value.trim();
+  if (!S.owner || !S.repo || !S.token) { $("s-err").textContent = "Fill in all three boxes."; return; }
+  $("s-connect").disabled = true; $("s-connect").innerHTML = '<span class="spin"></span> Connecting';
+  try {
+    const r = await fetch(`https://api.github.com/repos/${S.owner}/${S.repo}`, { headers: { Authorization: `Bearer ${S.token}`, Accept: "application/vnd.github+json" } });
+    if (!r.ok) throw new Error(r.status === 401 ? "The access key was refused." : "Can't see that repository - check the username, repository and the key's repository access.");
+    S.branch = (await r.json()).default_branch || "main";
+    await gh(`/actions/workflows/${WF}`);
+    localStorage.setItem("bertie", JSON.stringify({ owner: S.owner, repo: S.repo, token: S.token, branch: S.branch }));
+    start();
+  } catch (e) { $("s-err").textContent = e.message; }
+  $("s-connect").disabled = false; $("s-connect").textContent = "Connect";
+}
+async function runNow(inputs, label) {
+  try {
+    await dispatch(inputs);
+    toast(`${label} started - watch for the notification`);
+    show("hist"); pollSoon();
+  } catch (e) { toast(e.message); $("b-err").textContent = e.message; }
+}
+async function goBook() {
+  $("b-err").textContent = "";
+  const ticks = [...document.querySelectorAll("#b-golfers input")];
+  const chosen = ticks.filter(t => t.checked).map(t => golfersOf(S.cfg)[+t.dataset.i]);
+  if (!chosen.length) { $("b-err").textContent = "Tick at least one golfer."; return; }
+  const date = $("b-date").value, time = $("b-time").value;
+  if (S.when === "midnight" && (new Date().getHours() * 60 + new Date().getMinutes()) < 18 * 60 + 30) { $("b-err").textContent = "Start a midnight run after 18:30 (GitHub stops runs after 6 hours)."; return; }
+  const pd = date ? nice(fromIso(date)) : "21 days ahead";
+  const inputs = {
+    mode: S.mode, when: S.when, date: date || "", time: time && time !== (S.cfg?.preferred_time || "08:48") ? time : "",
+    players: chosen.length === ticks.length ? "" : chosen.join(", ")
+  };
+  if (S.mode === "live" && !confirm(`Really book ${pd} from ${time || "08:48"} for ${chosen.join(", ")}?` +
+      (S.when === "midnight" ? "\n\nBertie will book at 00:00:01 tonight." : ""))) return;
+  $("b-go").disabled = true;
+  await runNow(inputs, S.mode === "live" ? "Booking" : "Test");
+  $("b-go").disabled = false;
+}
+async function setEnabled(on) {
+  try {
+    await loadConfig(); S.cfg.enabled = on;
+    await saveConfig(on ? "Bertie: weekly booking on (iPhone)" : "Bertie: weekly booking paused (iPhone)");
+    toast(on ? "Weekly booking is on" : "Weekly booking paused"); renderHome(); renderSettings();
+  } catch (e) { toast(e.message); }
+}
+async function saveSettings() {
+  $("c-err").textContent = "";
+  const names = [...document.querySelectorAll("#c-golfers input")].map(i => i.value.trim()).filter(Boolean);
+  if (!names.length) { $("c-err").textContent = "Add at least one golfer."; return; }
+  const t = $("c-time").value || "08:48";
+  $("c-save").disabled = true;
+  try {
+    await loadConfig();
+    const old = Object.fromEntries((S.cfg.players || []).map(p => [p.name.toLowerCase(), p]));
+    S.cfg.players = names.map(n => old[n.toLowerCase()] || { name: n });
+    S.cfg.number_of_players = names.length;
+    S.cfg.preferred_time = t; S.cfg.alternative_times = altTimes(t);
+    await saveConfig("Bertie: settings updated (iPhone)");
+    $("b-golfers").dataset.done = ""; toast("Settings saved"); renderHome(); renderSettings(); renderBook();
+  } catch (e) { $("c-err").textContent = e.message; }
+  $("c-save").disabled = false;
+}
+
+// ---------- wiring
+document.querySelectorAll("#nav button").forEach(b => b.addEventListener("click", () => { show(b.dataset.v); if (b.dataset.v === "book") renderBook(); }));
+$("s-connect").addEventListener("click", connect);
+$("h-test").addEventListener("click", () => runNow({ mode: "test", when: "now", date: "", time: "", players: "" }, "Test"));
+$("h-pause").addEventListener("click", () => setEnabled(!(S.cfg && S.cfg.enabled !== false)));
+$("c-enabled").addEventListener("click", () => setEnabled(!(S.cfg && S.cfg.enabled !== false)));
+$("r-refresh").addEventListener("click", () => { $("r-list").innerHTML = '<span class="spin"></span>'; refreshAll(); });
+document.querySelectorAll("#b-mode button").forEach(b => b.addEventListener("click", () => { S.mode = b.dataset.v; renderBook(); }));
+document.querySelectorAll("#b-when button").forEach(b => b.addEventListener("click", () => { S.when = b.dataset.v; $("b-date").dataset.touched = ""; renderBook(); }));
+$("b-date").addEventListener("change", () => { $("b-date").dataset.touched = "1"; renderBook(); });
+$("b-time").addEventListener("change", () => { $("b-time").dataset.touched = "1"; });
+$("b-go").addEventListener("click", goBook);
+$("c-time").addEventListener("change", () => { $("c-alt").textContent = "Then tries: " + altTimes($("c-time").value || "08:48").join(", "); });
+$("c-save").addEventListener("click", saveSettings);
+$("c-open").addEventListener("click", () => window.open(`https://github.com/${S.owner}/${S.repo}/actions`, "_blank"));
+$("c-logout").addEventListener("click", () => { if (confirm("Remove the GitHub key from this iPhone?")) { localStorage.removeItem("bertie"); location.reload(); } });
+document.addEventListener("visibilitychange", () => { if (!document.hidden && S.token) refreshAll(true); });
+
+function start() {
+  $("nav").classList.remove("hide"); show("home");
+  refreshAll(); setInterval(() => { renderHome(); }, 30000);
+}
+(function init() {
+  try { Object.assign(S, JSON.parse(localStorage.getItem("bertie") || "{}")); } catch (e) { /* ignore */ }
+  if (S.token && S.owner && S.repo) start(); else show("setup");
+})();
+</script>
+</body>
+</html>

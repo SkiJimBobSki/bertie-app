@@ -87,7 +87,13 @@ textarea{inline-size:100%;padding:12px;border-radius:12px;border:1px solid var(-
 .proj{margin-block-start:12px;padding:10px 12px;border-radius:12px;background:var(--chip)}
 .money th small{display:block;font-weight:400;font-size:12px;color:var(--muted)} .money th{font-weight:600}
 .money td:nth-child(n+3),.money thead th:nth-child(n+3){text-align:end;font-variant-numeric:tabular-nums}
-.money tr.me{background:var(--chip)} .money .pos{color:var(--ok);font-weight:700} .money .neg{color:var(--red)}
+.money tr.me{background:var(--chip)}
+.nb{display:block;position:relative;block-size:5px;margin-block-start:4px;background:var(--line);border-radius:3px;max-inline-size:160px}
+.nb span{position:absolute;inset-block:0;border-radius:3px} .nb .p{background:var(--ok)} .nb .n{background:var(--red)}
+#w-liv-sort{margin-block-end:8px} #w-liv-sort button[aria-pressed="true"]{background:var(--card);box-shadow:var(--shadow);color:var(--green2)}
+.k-players{font-size:13px;margin-block-start:3px}
+.wx{font-size:13px;margin-block-start:3px;color:var(--text)}
+.bk{flex-wrap:wrap} .bk .acts{display:flex;gap:6px;flex:none} .money .pos{color:var(--ok);font-weight:700} .money .neg{color:var(--red)}
 .sr{position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip:rect(0 0 0 0)}
 main{padding:14px 14px calc(env(safe-area-inset-bottom) + 96px);max-inline-size:640px;margin:0 auto}
 .card{background:var(--card);border-radius:16px;padding:16px;margin-block-end:12px;box-shadow:var(--shadow)}
@@ -276,7 +282,13 @@ nav button.on{color:var(--green2)}
     </div>
     <div class="card" id="w-low-card"><h2>Simply The Lowest (gross)</h2><div id="w-low"></div></div>
     <div class="card" id="w-proj-card"><h2>Projected finish</h2><p class="hint" style="margin:0 0 6px">Best-10 total if everyone fills their 10 counting scores at their current average.</p><div id="w-proj"></div><p class="hint" id="w-proj-few"></p></div>
-    <div class="card" id="w-liv-card"><h2>LIV Tour money list</h2><p class="t" style="font-weight:600;margin:0 0 8px" id="w-liv-me"></p><div id="w-liv"></div></div>
+    <div class="card" id="w-liv-card"><h2>LIV Tour money comparison</h2>
+      <p class="t" style="font-weight:600;margin:0 0 6px" id="w-liv-me"></p>
+      <p class="hint" style="margin:0 0 8px" id="w-liv-tot"></p>
+      <div class="seg" id="w-liv-sort" role="group" aria-label="Sort the money list by">
+        <button type="button" data-k="won" aria-pressed="true">Won</button><button type="button" data-k="net" aria-pressed="false">Net</button><button type="button" data-k="per" aria-pressed="false">Per game</button>
+      </div>
+      <div id="w-liv"></div></div>
   </section>
 
   <!-- SETTINGS -->
@@ -484,7 +496,8 @@ function icsFor(b) {
   return ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Bertie//Golf//EN", "BEGIN:VEVENT",
     `UID:bertie-${b.date}-${b.time.replace(":", "")}@winterhill`, `DTSTAMP:${stamp}`,
     `DTSTART:${t(new Date(+y, +mo - 1, +d, h, mi))}`, `DTEND:${t(end)}`,
-    "SUMMARY:Golf - Winter Hill", "LOCATION:Winter Hill Golf Club", "DESCRIPTION:Booked by Bertie",
+    "SUMMARY:Golf - Winter Hill", "LOCATION:Winter Hill Golf Club, Grange Lane, Cookham SL6 9RP",
+    `DESCRIPTION:${b.players?.length ? b.players.join("\\, ") + " - " : ""}booked by Bertie`,
     "BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:Golf tomorrow", "TRIGGER:-PT12H", "END:VALARM",
     "END:VEVENT", "END:VCALENDAR"].join("\r\n");
 }
@@ -535,15 +548,67 @@ function upcoming() {
   return (S.bookings?.bookings || []).filter(b => b.date >= today).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
 }
 function daysTo(s) { return Math.round((fromIso(s) - fromIso(iso(new Date()))) / 86400000); }
+const CLUB = { lat: 51.567, lon: -0.721 }; // Winter Hill Golf Club, Cookham
+const WX = { 0: ["☀️", "Clear"], 1: ["🌤️", "Mostly clear"], 2: ["⛅", "Partly cloudy"], 3: ["☁️", "Cloudy"], 45: ["🌫️", "Fog"], 48: ["🌫️", "Freezing fog"],
+  51: ["🌦️", "Light drizzle"], 53: ["🌦️", "Drizzle"], 55: ["🌧️", "Heavy drizzle"], 56: ["🌧️", "Freezing drizzle"], 57: ["🌧️", "Freezing drizzle"],
+  61: ["🌦️", "Light rain"], 63: ["🌧️", "Rain"], 65: ["🌧️", "Heavy rain"], 66: ["🌧️", "Freezing rain"], 67: ["🌧️", "Freezing rain"],
+  71: ["🌨️", "Light snow"], 73: ["🌨️", "Snow"], 75: ["❄️", "Heavy snow"], 77: ["🌨️", "Snow grains"], 80: ["🌦️", "Showers"], 81: ["🌧️", "Showers"],
+  82: ["⛈️", "Heavy showers"], 85: ["🌨️", "Snow showers"], 86: ["🌨️", "Snow showers"], 95: ["⛈️", "Thunderstorms"], 96: ["⛈️", "Thunder and hail"], 99: ["⛈️", "Thunder and hail"] };
+async function loadForecast() { // free Open-Meteo forecast for the club; only the club's location is sent
+  if (S.wx && Date.now() - S.wxAt < 30 * 60000) return;
+  if (!upcoming().some(b => daysTo(b.date) <= 7)) return;
+  try {
+    const u = `https://api.open-meteo.com/v1/forecast?latitude=${CLUB.lat}&longitude=${CLUB.lon}&hourly=temperature_2m,precipitation_probability,precipitation,weather_code,wind_speed_10m,wind_gusts_10m&wind_speed_unit=mph&timezone=Europe%2FLondon&forecast_days=9`;
+    const r = await fetch(u, { cache: "no-store" });
+    if (!r.ok) return;
+    S.wx = (await r.json()).hourly; S.wxAt = Date.now();
+  } catch (e) { /* the forecast is optional */ }
+}
+function forecastFor(b) { // the 4 hours from the tee time
+  const H = S.wx; if (!H || daysTo(b.date) > 7) return null;
+  const start = H.time.indexOf(`${b.date}T${b.time.slice(0, 2)}:00`); if (start < 0) return null;
+  const idx = [0, 1, 2, 3].map(k => start + k).filter(i => i < H.time.length);
+  const pick = k => idx.map(i => H[k][i]).filter(v => v != null);
+  const temps = pick("temperature_2m"), rain = pick("precipitation_probability"), wind = pick("wind_speed_10m"), gust = pick("wind_gusts_10m"), mm = pick("precipitation");
+  if (!temps.length) return null;
+  const codes = pick("weather_code"), worst = codes.length ? Math.max(...codes) : 0;
+  const [icon, words] = WX[worst] || WX[Math.floor(worst / 10) * 10] || ["", ""];
+  return { icon, words, tMin: Math.round(Math.min(...temps)), tMax: Math.round(Math.max(...temps)),
+    rain: rain.length ? Math.max(...rain) : null, mm: mm.reduce((a, v) => a + v, 0),
+    wind: Math.round(Math.max(...wind)), gust: gust.length ? Math.round(Math.max(...gust)) : null };
+}
+function forecastText(f) {
+  const t = f.tMin === f.tMax ? `${f.tMin}°C` : `${f.tMin}-${f.tMax}°C`;
+  return `${f.words}, ${t}${f.rain != null ? `, ${f.rain}% chance of rain` : ""}, wind ${f.wind} mph${f.gust ? ` (gusts ${f.gust})` : ""}`;
+}
+function playersText(b) {
+  return (b.players || []).join(", ");
+}
+function shareText(b) {
+  const d = fromIso(b.date), f = forecastFor(b);
+  return [`⛳ Golf at Winter Hill`, `${DAYS[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]}, ${b.time} tee time`,
+    b.players?.length ? b.players.join(", ") : "", f ? `Forecast: ${forecastText(f)}` : ""].filter(Boolean).join("\n");
+}
+async function shareBooking(b) {
+  const text = shareText(b);
+  try {
+    if (navigator.share) { await navigator.share({ text }); return; }
+  } catch (e) { if (e && e.name === "AbortError") return; }
+  try { await navigator.clipboard.writeText(text); toast("Copied - paste it into WhatsApp or Messages"); }
+  catch (e) { window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank"); }
+}
 function renderBookings() {
   const list = upcoming();
   if (!S.bookings) return;
-  $("k-list").innerHTML = list.length ? list.map(b => {
-    const d = fromIso(b.date), n = daysTo(b.date);
+  $("k-list").innerHTML = list.length ? list.map((b, i) => {
+    const d = fromIso(b.date), n = daysTo(b.date), f = forecastFor(b);
     return `<div class="bk"><div class="cal"><small>${esc(MONTHS[d.getMonth()])}</small><b>${d.getDate()}</b></div>
       <div class="w"><div class="t" style="font-weight:600">${esc(DAYS[d.getDay()])} ${d.getDate()} ${esc(MONTHS[d.getMonth()])} · ${esc(b.time)}</div>
-      <div class="when">${n === 0 ? "Today" : n === 1 ? "Tomorrow" : `In ${n} days`} · ${esc(rateFor(d).replace("Member - 18H - ", ""))}</div></div>
-      <button type="button" class="cal-add" data-d="${esc(b.date)}" data-t="${esc(b.time)}" aria-label="Add ${esc(nice(d))} to Calendar">+ Calendar</button></div>`;
+      <div class="when">${n === 0 ? "Today" : n === 1 ? "Tomorrow" : `In ${n} days`} · ${esc(rateFor(d).replace("Member - 18H - ", ""))}</div>
+      ${b.players?.length ? `<div class="k-players">👥 ${esc(playersText(b))}</div>` : ""}
+      ${f ? `<div class="wx">${f.icon} ${esc(forecastText(f))}</div>` : n <= 7 && S.wxAt ? "" : n > 7 ? `<div class="when">Forecast from ${esc(nice(addDays(d, -7)).replace(/ \d{4}$/, ""))}</div>` : ""}</div>
+      <div class="acts"><button type="button" class="cal-add" data-act="share" data-i="${i}" aria-label="Share ${esc(nice(d))} with your group">Share</button>
+      <button type="button" class="cal-add" data-act="cal" data-i="${i}" aria-label="Add ${esc(nice(d))} to Calendar">+ Calendar</button></div></div>`;
   }).join("") : `<p class="sub">${S.bookings.missing ? "Not checked yet - tap Check Golfmanager now." : "No upcoming bookings."}</p>`;
   $("k-upd").textContent = S.bookings.updated ? `Checked ${ago(S.bookings.updated)}` : "";
   const nx = list[0];
@@ -620,6 +685,7 @@ function renderSettings() {
 async function refreshAll(quiet) {
   try {
     await Promise.all([loadConfig(), loadRuns(), loadBookings(), loadWhimps().catch(() => {})]);
+    await loadForecast();
     renderHome(); renderStatus(); renderBookings(); renderBookNow(); renderHistory(); renderSettings(); renderBook();
     renderWhimps(); renderWhimpsHome();
   } catch (e) { if (!quiet) toast(e.message); $("h-status").innerHTML = `<p class="err">${esc(e.message)}</p>`; }
@@ -1034,12 +1100,25 @@ function renderWhimps() {
   const few = W.leaderboard.filter(x => x.games > 0 && x.games < PROJ_MIN_GAMES).length;
   $("w-proj-few").textContent = few ? `${few} player${few === 1 ? " has" : "s have"} played fewer than ${PROJ_MIN_GAMES} games and ${few === 1 ? "isn't" : "aren't"} projected yet.` : "";
   $("w-proj-card").classList.toggle("hide", !proj.length);
-  const liv = W.liv || [];
-  $("w-liv").innerHTML = liv.length ? `<table class="wt money"><caption class="sr">LIV Tour money list</caption><thead><tr><th scope="col">#</th><th scope="col">Player</th><th scope="col">Won</th><th scope="col">Subs</th><th scope="col">Net</th></tr></thead><tbody>${
-    liv.map((x, i) => `<tr class="${isMe(x.name) ? "me" : ""}"><td>${i + 1}</td><th scope="row">${esc(x.name)}<small>${x.games} game${x.games === 1 ? "" : "s"}${x.perGame != null ? ` · ${money(x.perGame)}/game` : ""}</small></th><td>${money(x.won)}</td><td>${money(x.subs)}</td><td class="${x.net > 0 ? "pos" : x.net < 0 ? "neg" : ""}">${money(x.net)}</td></tr>`).join("")}</tbody></table>` : "";
-  const myLiv = liv.findIndex(x => isMe(x.name));
-  $("w-liv-me").textContent = myLiv >= 0 ? `You: ${ord(myLiv + 1)} of ${liv.length} · won ${money(liv[myLiv].won)}, paid ${money(liv[myLiv].subs)}, net ${money(liv[myLiv].net)}` : "";
-  $("w-liv-card").classList.toggle("hide", !liv.length);
+  const liv = [...(W.liv || [])];
+  const sortBy = S.livSort || "won";
+  const key = { won: x => x.won, net: x => x.net, per: x => x.perGame ?? -1e9 }[sortBy];
+  liv.sort((x, y) => key(y) - key(x) || y.won - x.won || x.name.localeCompare(y.name));
+  document.querySelectorAll("#w-liv-sort button").forEach(bt => bt.setAttribute("aria-pressed", String(bt.dataset.k === sortBy)));
+  const maxAbs = Math.max(1, ...liv.map(x => Math.abs(x.net)));
+  $("w-liv").innerHTML = liv.length ? `<table class="wt money"><caption class="sr">LIV Tour money list, sorted by ${sortBy === "won" ? "winnings" : sortBy === "net" ? "net" : "net per game"}</caption><thead><tr><th scope="col">#</th><th scope="col">Player</th><th scope="col">Won</th><th scope="col">Subs</th><th scope="col">Net</th></tr></thead><tbody>${
+    liv.map((x, i) => {
+      const w = Math.round(Math.abs(x.net) / maxAbs * 50);
+      return `<tr class="${isMe(x.name) ? "me" : ""}"><td>${i + 1}</td><th scope="row">${esc(x.name)}<small>${x.games} game${x.games === 1 ? "" : "s"}${x.perGame != null ? ` · ${money(x.perGame)}/game` : ""}</small>
+        <span class="nb" aria-hidden="true"><span class="${x.net >= 0 ? "p" : "n"}" style="${x.net >= 0 ? `left:50%;width:${w}%` : `right:50%;width:${w}%`}"></span></span></th>
+        <td>${money(x.won)}</td><td>${money(x.subs)}</td><td class="${x.net > 0 ? "pos" : x.net < 0 ? "neg" : ""}">${money(x.net)}</td></tr>`;
+    }).join("")}</tbody></table>` : `<p class="sub">Load Ross's latest spreadsheet again (Update, above) to show the LIV money list.</p>`;
+  const sumWon = liv.reduce((a, x) => a + x.won, 0), sumSubs = liv.reduce((a, x) => a + x.subs, 0);
+  const myLiv = liv.findIndex(x => isMe(x.name)), me2 = liv[myLiv];
+  const byWon = [...liv].sort((x, y) => y.won - x.won).findIndex(x => isMe(x.name));
+  $("w-liv-me").innerHTML = me2 ? `You: ${ord(byWon + 1)} of ${liv.length} on winnings · won ${money(me2.won)}, paid ${money(me2.subs)}, <span class="${me2.net >= 0 ? "pos" : "neg"}">net ${money(me2.net)}</span>` : "";
+  $("w-liv-tot").textContent = liv.length ? `Pot so far: ${money(sumSubs)} in subs, ${money(sumWon)} paid out. ${liv.filter(x => x.net > 0).length} of ${liv.length} players are up.` : "";
+  $("w-liv-sort").classList.toggle("hide", !liv.length);
 }
 function renderWhimpsHome() {
   const W = S.whimps, me = W && W.leaderboard.find(x => isMe(x.name));
@@ -1065,7 +1144,12 @@ for (const [box, chips, err] of [["n-golfers", "n-chips", "n-err"], ["b-golfers"
   $(chips).addEventListener("click", e => { const c = e.target.closest(".chip"); if (c) addFromChip(box, chips, err, c.dataset.n); });
   $(box).addEventListener("input", () => renderChips(box, chips));
 }
-$("k-list").addEventListener("click", e => { const c = e.target.closest(".cal-add"); if (c) addToCalendar({ date: c.dataset.d, time: c.dataset.t }); });
+$("k-list").addEventListener("click", e => {
+  const c = e.target.closest(".cal-add"); if (!c) return;
+  const b = upcoming()[+c.dataset.i]; if (!b) return;
+  if (c.dataset.act === "share") shareBooking(b); else addToCalendar(b);
+});
+$("w-liv-sort").addEventListener("click", e => { const bt = e.target.closest("button"); if (bt) { S.livSort = bt.dataset.k; renderWhimps(); } });
 $("c-exp").addEventListener("change", () => { const v = $("c-exp").value; if (v) localStorage.setItem("bertie-exp", v); else localStorage.removeItem("bertie-exp"); renderStatus(); });
 $("k-check").addEventListener("click", async () => {
   $("k-err").textContent = "";

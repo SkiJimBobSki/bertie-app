@@ -62,6 +62,27 @@ textarea{inline-size:100%;padding:12px;border-radius:12px;border:1px solid var(-
 .st .v{font-size:14px;color:var(--muted)}
 .bk .cal-add{flex:none;border:1px solid var(--line);background:var(--card);color:var(--green2);border-radius:10px;padding:8px 10px;font-size:13px;font-weight:600}
 .row2{display:flex;gap:10px}.row2 .btn{flex:1}
+.filebtn{position:relative;display:block;text-align:center}
+.filebtn input{position:absolute;inset:0;opacity:0;inline-size:100%;block-size:100%;cursor:pointer}
+.filebtn:focus-within{outline:3px solid var(--gold);outline-offset:2px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-block-start:10px}
+.stats div{background:var(--chip);border-radius:12px;padding:8px;text-align:center}
+.stats b{display:block;font-size:20px;color:var(--green2)} .stats span{font-size:12px;color:var(--muted)}
+.up{color:var(--ok);font-size:13px;font-weight:700} .down{color:var(--red);font-size:13px;font-weight:700}
+.chart{margin:14px 0 0} .chart figcaption{font-size:13px;color:var(--muted);margin-block-end:6px}
+.chart svg{inline-size:100%;block-size:auto;overflow:visible}
+.chart .bar{fill:var(--green2);opacity:.55} .chart .bar.hi{opacity:1}
+.chart .bl{font-size:10px;fill:var(--text);font-weight:600} .chart .bw,.chart .bx{font-size:10px;fill:var(--muted)}
+.more summary{cursor:pointer;color:var(--green2);font-size:14px;font-weight:600;margin-block-start:10px}
+.wt{inline-size:100%;border-collapse:collapse;font-size:14px;margin-block-start:6px} .wt th,.wt td{text-align:start;padding:5px 4px;border-block-end:1px solid var(--line)}
+.lb summary,.lbr{display:flex;align-items:center;gap:10px;padding:9px 0;border-block-end:1px solid var(--line);list-style:none;cursor:pointer}
+.lb summary::-webkit-details-marker{display:none}
+.lb[open] summary{border-block-end:0} .lb p{margin:0 0 8px 38px;padding-block-end:8px;border-block-end:1px solid var(--line)}
+.lb .rk,.lbr .rk{flex:none;inline-size:28px;block-size:28px;border-radius:50%;background:var(--chip);color:var(--green2);display:grid;place-items:center;font-size:13px;font-weight:700}
+.lb .nm,.lbr .nm{flex:1;font-weight:600} .lb small,.lbr small{display:block;font-weight:400;font-size:12px;color:var(--muted)}
+.lb .tt,.lbr .tt{text-align:end;font-weight:700;font-variant-numeric:tabular-nums}
+.lb.me summary,.lbr.me{background:var(--chip);border-radius:10px;padding-inline:6px}
+.lb.me .rk,.lbr.me .rk{background:var(--green);color:#fff}
 main{padding:14px 14px calc(env(safe-area-inset-bottom) + 96px);max-inline-size:640px;margin:0 auto}
 .card{background:var(--card);border-radius:16px;padding:16px;margin-block-end:12px;box-shadow:var(--shadow)}
 .card h2{margin:0 0 10px;font-size:13px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);font-weight:600}
@@ -166,6 +187,11 @@ nav button.on{color:var(--green2)}
       <button class="btn secondary" id="k-check">Check Golfmanager now</button>
       <div class="err" id="k-err"></div>
     </div>
+    <div class="card hide" id="h-whimps">
+      <h2>WHIMPS</h2>
+      <p class="t" style="font-weight:600;margin:0" id="h-whimps-t"></p>
+      <button class="btn secondary" id="h-whimps-go">Open WHIMPS</button>
+    </div>
     <div class="card">
       <h2>Book now</h2>
       <div class="when-row">
@@ -225,6 +251,27 @@ nav button.on{color:var(--green2)}
     </div>
   </section>
 
+  <!-- WHIMPS -->
+  <section id="v-whimps" class="hide">
+    <div class="card">
+      <h2>WHIMPS</h2>
+      <div id="w-none"><p class="sub">No results loaded yet.</p></div>
+      <div id="w-data" class="hide"><p class="big" id="w-week"></p><p class="hint" id="w-upd"></p></div>
+      <label class="btn secondary filebtn"><span id="w-pick-lbl">Update from Ross's spreadsheet</span>
+        <input type="file" id="w-file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"></label>
+      <p class="hint">In Mail, touch and hold the spreadsheet › Save to Files, then choose it here.</p>
+      <div class="err" id="w-err"></div>
+    </div>
+    <div class="card"><h2>You</h2><div id="w-me"><p class="sub">-</p></div></div>
+    <div class="card">
+      <h2>Leaderboard · best 10 scores</h2>
+      <div id="w-lb"></div>
+      <button class="btn secondary" id="w-all" aria-pressed="false">Show all</button>
+    </div>
+    <div class="card" id="w-low-card"><h2>Simply The Lowest (gross)</h2><div id="w-low"></div></div>
+    <div class="card" id="w-ngb-card"><h2 id="w-ngb-t">Nine Green Bottlers</h2><div id="w-ngb"></div></div>
+  </section>
+
   <!-- SETTINGS -->
   <section id="v-set" class="hide">
     <div class="card">
@@ -262,6 +309,7 @@ nav button.on{color:var(--green2)}
   <button data-v="home" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</button>
   <button data-v="book"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 21V3"/><path d="M6 4h11l-3 4 3 4H6"/></svg>Book</button>
   <button data-v="hist"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>History</button>
+  <button data-v="whimps"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/></svg>WHIMPS</button>
   <button data-v="set"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings</button>
 </nav>
 <div class="toast" id="toast"></div>
@@ -359,7 +407,7 @@ async function dispatch(inputs) {
 // ---------- UI helpers
 function toast(msg) { const t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("show"), 3500); }
 function show(view) {
-  for (const v of ["setup", "home", "book", "hist", "set"]) $(`v-${v}`).classList.toggle("hide", v !== view);
+  for (const v of ["setup", "home", "book", "hist", "whimps", "set"]) $(`v-${v}`).classList.toggle("hide", v !== view);
   document.querySelectorAll("#nav button").forEach(b => b.classList.toggle("on", b.dataset.v === view));
   $("go-home").classList.toggle("hide", view === "home" || view === "setup");
   window.scrollTo(0, 0);
@@ -564,8 +612,9 @@ function renderSettings() {
 }
 async function refreshAll(quiet) {
   try {
-    await Promise.all([loadConfig(), loadRuns(), loadBookings()]);
+    await Promise.all([loadConfig(), loadRuns(), loadBookings(), loadWhimps().catch(() => {})]);
     renderHome(); renderStatus(); renderBookings(); renderBookNow(); renderHistory(); renderSettings(); renderBook();
+    renderWhimps(); renderWhimpsHome();
   } catch (e) { if (!quiet) toast(e.message); $("h-status").innerHTML = `<p class="err">${esc(e.message)}</p>`; }
 }
 function pollSoon() { [4000, 12000, 30000, 60000, 120000, 200000, 300000].forEach(ms => setTimeout(() => refreshAll(true), ms)); }
@@ -659,6 +708,257 @@ async function saveSettings() {
   $("c-save").disabled = false;
 }
 
+// ---------- WHIMPS spreadsheet reader (no outside library: unzip + read the sheet XML)
+async function unzipEntries(buf, wanted) {
+  const dv = new DataView(buf), u8 = new Uint8Array(buf), out = {};
+  let eocd = -1;
+  for (let i = buf.byteLength - 22; i >= Math.max(0, buf.byteLength - 66000); i--) if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+  if (eocd < 0) throw new Error("That file isn't a spreadsheet (.xlsx).");
+  let p = dv.getUint32(eocd + 16, true);
+  const n = dv.getUint16(eocd + 10, true), dec = new TextDecoder();
+  for (let k = 0; k < n; k++) {
+    if (dv.getUint32(p, true) !== 0x02014b50) break;
+    const method = dv.getUint16(p + 10, true), csize = dv.getUint32(p + 20, true);
+    const nl = dv.getUint16(p + 28, true), el = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true);
+    const lho = dv.getUint32(p + 42, true), name = dec.decode(u8.subarray(p + 46, p + 46 + nl));
+    p += 46 + nl + el + cl;
+    if (!wanted(name)) continue;
+    const start = lho + 30 + dv.getUint16(lho + 26, true) + dv.getUint16(lho + 28, true);
+    const data = u8.subarray(start, start + csize);
+    if (method === 0) out[name] = dec.decode(data);
+    else if (method === 8) {
+      if (typeof DecompressionStream === "undefined") throw new Error("This iPhone needs iOS 16.4 or later to read spreadsheets.");
+      const s = new Blob([data]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+      out[name] = await new Response(s).text();
+    }
+  }
+  return out;
+}
+const xmlText = s => s.replace(/<[^>]+>/g, "").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&apos;/g, "'")
+  .replace(/&#(\d+);/g, (_, d) => String.fromCharCode(+d)).replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCharCode(parseInt(h, 16))).replace(/&amp;/g, "&");
+function colNum(ref) { let n = 0; for (const ch of ref.replace(/\d+/g, "")) n = n * 26 + ch.charCodeAt(0) - 64; return n; }
+async function readXlsx(buf) {
+  const files = await unzipEntries(buf, n => /^xl\/(workbook\.xml|_rels\/workbook\.xml\.rels|sharedStrings\.xml|worksheets\/sheet\d+\.xml)$/.test(n));
+  const shared = [...(files["xl/sharedStrings.xml"] || "").matchAll(/<si>([\s\S]*?)<\/si>/g)]
+    .map(m => [...m[1].matchAll(/<t[^>]*>([\s\S]*?)<\/t>/g)].map(t => xmlText(t[1])).join(""));
+  const rels = {};
+  for (const m of (files["xl/_rels/workbook.xml.rels"] || "").matchAll(/<Relationship\b[^>]*>/g)) {
+    const id = m[0].match(/Id="([^"]+)"/), tg = m[0].match(/Target="([^"]+)"/);
+    if (id && tg) rels[id[1]] = "xl/" + tg[1].replace(/^\/?xl\//, "");
+  }
+  const sheets = {};
+  for (const m of (files["xl/workbook.xml"] || "").matchAll(/<sheet\b[^>]*>/g)) {
+    const nm = m[0].match(/name="([^"]+)"/), rid = m[0].match(/r:id="([^"]+)"/);
+    const xml = nm && rid && files[rels[rid[1]]]; if (!xml) continue;
+    const grid = {};
+    for (const c of xml.matchAll(/<c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g)) {
+      const r = (c[1].match(/r="([A-Z]+)(\d+)"/) || []); if (!r[1]) continue;
+      const t = (c[1].match(/t="([^"]+)"/) || [])[1] || "n", body = c[2] || "";
+      const v = (body.match(/<v>([\s\S]*?)<\/v>/) || [])[1];
+      let val = null;
+      if (t === "s" && v != null) val = shared[+v];
+      else if (t === "inlineStr") val = xmlText(body);
+      else if (t === "str" || t === "e") val = v == null ? null : xmlText(v);
+      else if (t === "b") val = v === "1";
+      else if (v != null) val = Number(v);
+      if (val === null || val === "") continue;
+      (grid[+r[2]] ||= {})[colNum(r[1])] = val;
+    }
+    sheets[xmlText(nm[1])] = grid;
+  }
+  return sheets;
+}
+const cellNum = v => (typeof v === "number" && isFinite(v)) ? v : (typeof v === "string" && /^-?\d+(\.\d+)?$/.test(v.trim()) ? Number(v) : null);
+const cellStr = v => v == null ? "" : String(v).trim();
+const serialDate = n => { const d = new Date(Date.UTC(1899, 11, 30) + Math.round(n) * 86400000); return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}-${String(d.getUTCDate()).padStart(2, "0")}`; };
+function findCell(grid, test, maxRow = 400) {
+  for (let r = 1; r <= maxRow; r++) for (const [c, v] of Object.entries(grid[r] || {})) if (typeof v === "string" && test(v.trim())) return [r, +c];
+  return null;
+}
+function sheetLike(sheets, re) { const k = Object.keys(sheets).find(n => re.test(n)); return k ? sheets[k] : null; }
+
+function parseWhimps(sheets, fileName) {
+  const W = { leaderboard: [], lowest: [], weeks: [], scores: {}, cuts: {}, ngb: [], ngbTitle: "" };
+  const lb = sheetLike(sheets, /^leaderboard$/i);
+  if (!lb) throw new Error("No 'Leaderboard' sheet in that file - is it Ross's WHIMPS spreadsheet?");
+  const h = findCell(lb, v => /^whimp member$/i.test(v));
+  if (!h) throw new Error("Couldn't find the 'Whimp Member' column on the Leaderboard.");
+  const [hr, nc] = h, head = lb[hr];
+  const colOf = re => +(Object.entries(head).find(([, v]) => typeof v === "string" && re.test(v.trim())) || [0])[0];
+  const cTotal = colOf(/^total$/i), cCut = colOf(/^shots cut/i), cAvg = colOf(/^avg/i);
+  for (let r = hr + 1; r < hr + 80; r++) {
+    const row = lb[r] || {}, name = cellStr(row[nc]);
+    if (!name) break;
+    const rank = cellNum(row[nc - 1]);
+    if (rank == null) continue; // broken rows (#REF!) are skipped
+    const best = [];
+    for (let c = nc + 5; c <= nc + 14; c++) { const s = cellNum(row[c]); if (s != null) best.push(s); }
+    W.leaderboard.push({ rank, name, games: cellNum(row[nc + 1]) || 0, halves: cellNum(row[nc + 2]) || 0,
+      overall: cellNum(row[nc + 3]) || 0, birdies: cellNum(row[nc + 4]) || 0, best,
+      total: cTotal ? cellNum(row[cTotal]) || 0 : best.reduce((a, b) => a + b, 0),
+      avg: cAvg ? cellNum(row[cAvg]) : null, cut: cCut ? cellStr(row[cCut]) : "" });
+  }
+  const lo = findCell(lb, v => /^simply the low/i.test(v));
+  if (lo) {
+    const [lr, lc] = lo;
+    let r = lr + 1; while (r < lr + 4 && !/^name$/i.test(cellStr((lb[r] || {})[lc]))) r++;
+    for (r = r + 1; r < lr + 20; r++) {
+      const row = lb[r] || {}, name = cellStr(row[lc]), sc = cellNum(row[lc + 1]);
+      if (!name || sc == null) break;
+      const d = cellNum(row[lc + 2]);
+      W.lowest.push({ name, score: sc, date: d ? serialDate(d) : "" });
+    }
+  }
+  const all = sheetLike(sheets, /^all scores/i);
+  if (all) {
+    const ah = findCell(all, v => /^whimp member$/i.test(v)), wk = findCell(all, v => /^week$/i.test(v));
+    if (ah) {
+      const [ar, anc] = ah, wr = wk ? wk[0] : ar + 1;
+      const np = findCell(all, v => /^number of play/i.test(v));
+      const cols = Object.keys(all[ar] || {}).map(Number).filter(c => c > anc && cellNum(all[ar][c]) > 30000).sort((a, b) => a - b);
+      for (const c of cols) {
+        let note = "";
+        for (let r = ar + 1; r < ar + 80; r++) { const v = (all[r] || {})[c]; if (typeof v === "string" && !cellNum(v) && v.length > 3) { note = v.trim(); break; } }
+        W.weeks.push({ week: cellNum((all[wr] || {})[c]) || W.weeks.length + 1, date: serialDate(cellNum(all[ar][c])),
+          players: np ? cellNum((all[np[0]] || {})[c]) : null, note });
+      }
+      for (let r = (wk ? wr : ar) + 1; r < ar + 80; r++) {
+        const row = all[r] || {}, name = cellStr(row[anc]);
+        if (!name || /^number of/i.test(name) || /^spare$/i.test(name)) { if (!name) break; continue; }
+        W.scores[name] = cols.map(c => cellNum(row[c]));
+        W.cuts[name] = cellStr(row[anc + 1]);
+      }
+    }
+  }
+  const ng = sheetLike(sheets, /nine green/i);
+  if (ng) {
+    const gh = findCell(ng, v => /^whimp member$/i.test(v));
+    if (gh) {
+      const [gr, gc] = gh, ghead = ng[gr];
+      W.ngbTitle = cellStr((ng[gr - 1] || {})[gc - 1]) || cellStr((ng[gr - 1] || {})[gc]) || "Nine Green Bottlers";
+      const gcol = re => +(Object.entries(ghead).find(([, v]) => typeof v === "string" && re.test(v.trim())) || [0])[0];
+      const gTot = gcol(/^total$/i), gAvg = gcol(/average/i);
+      for (let r = gr + 1; r < gr + 60; r++) {
+        const row = ng[r] || {}, name = cellStr(row[gc]), rank = cellNum(row[gc - 1]);
+        if (!name || rank == null) break;
+        W.ngb.push({ rank, name, games: cellNum(row[gc + 1]) || 0, total: gTot ? cellNum(row[gTot]) || 0 : 0,
+          avg: gAvg ? cellNum(row[gAvg]) : null });
+      }
+    }
+  }
+  const m = (fileName || "").match(/week\s*(\d+)/i);
+  const played = W.weeks.filter(w => (w.players || 0) > 1);
+  W.week = m ? +m[1] : (played.length ? played[played.length - 1].week : null);
+  const wkRow = W.weeks.find(w => w.week === W.week);
+  W.weekDate = wkRow ? wkRow.date : "";
+  W.weekPlayers = wkRow ? wkRow.players : null;
+  W.file = fileName || ""; W.updated = new Date().toISOString();
+  return W;
+}
+
+// ---------- WHIMPS screen
+const ord = n => { const s = ["th", "st", "nd", "rd"], v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]); };
+const meName = () => (golfersOf(S.cfg)[0] || "James Bowles");
+const isMe = n => n.toLowerCase() === meName().toLowerCase();
+async function loadWhimps() {
+  try {
+    const f = await gh(`/contents/whimps.json?ref=${encodeURIComponent(S.branch)}`);
+    S.whimps = JSON.parse(b64dec(f.content)); S.whimpsSha = f.sha;
+  } catch (e) { if (/Not found/.test(e.message)) { S.whimps = null; S.whimpsSha = null; } else throw e; }
+}
+async function importWhimps(file) {
+  $("w-err").textContent = "";
+  if (!file) return;
+  $("w-pick-lbl").innerHTML = '<span class="spin"></span> Reading the spreadsheet';
+  try {
+    const W = parseWhimps(await readXlsx(await file.arrayBuffer()), file.name);
+    if (!W.leaderboard.length) throw new Error("The Leaderboard sheet has no players.");
+    const upto = W.weeks.findIndex(w => w.week === W.week);
+    const keep = upto >= 0 ? upto + 1 : W.weeks.length;
+    W.weeks = W.weeks.slice(0, keep);
+    for (const k of Object.keys(W.scores)) W.scores[k] = W.scores[k].slice(0, keep);
+    await loadWhimps().catch(() => {});
+    const old = S.whimps;
+    W.prev = old && old.week !== W.week ? Object.fromEntries(old.leaderboard.map(x => [x.name, x.rank])) : (old?.prev || {});
+    const body = { message: `WHIMPS: week ${W.week ?? "?"} results (iPhone)`, content: b64enc(JSON.stringify(W) + "\n"), branch: S.branch };
+    if (S.whimpsSha) body.sha = S.whimpsSha;
+    const r = await gh("/contents/whimps.json", { method: "PUT", body: JSON.stringify(body) });
+    S.whimps = W; S.whimpsSha = r.content.sha;
+    renderWhimps(); renderWhimpsHome();
+    toast(`WHIMPS week ${W.week ?? ""} loaded`);
+  } catch (e) { $("w-err").textContent = e.message; }
+  $("w-pick-lbl").textContent = "Update from Ross's spreadsheet";
+  $("w-file").value = "";
+}
+function moveHtml(x) {
+  const p = S.whimps?.prev?.[x.name];
+  if (!p || p === x.rank) return "";
+  return p > x.rank ? `<span class="up" aria-label="up ${p - x.rank}">▲${p - x.rank}</span>` : `<span class="down" aria-label="down ${x.rank - p}">▼${x.rank - p}</span>`;
+}
+function weekChart(W, name) {
+  const sc = W.scores[name] || [], weeks = W.weeks;
+  if (!weeks.length) return "";
+  const n = weeks.length, bw = Math.max(14, Math.min(34, Math.floor(300 / n) - 6)), gap = 6, H = 120, top = 14, maxP = 45;
+  const wdt = n * (bw + gap);
+  let bars = "", rows = "";
+  weeks.forEach((w, i) => {
+    const v = sc[i], x = i * (bw + gap);
+    if (v != null) {
+      const h = Math.max(3, (v / maxP) * (H - top));
+      bars += `<rect x="${x}" y="${H - h}" width="${bw}" height="${h}" rx="3" class="${v >= 36 ? "bar hi" : "bar"}"></rect>
+        <text x="${x + bw / 2}" y="${H - h - 3}" text-anchor="middle" class="bl">${v}</text>`;
+    } else bars += `<text x="${x + bw / 2}" y="${H - 3}" text-anchor="middle" class="bx">${w.note ? "×" : "–"}</text>`;
+    bars += `<text x="${x + bw / 2}" y="${H + 13}" text-anchor="middle" class="bw">${w.week}</text>`;
+    rows += `<tr><td>${w.week}</td><td>${esc(nice(fromIso(w.date)).replace(/ \d{4}$/, ""))}</td><td>${v ?? (w.note ? esc(w.note) : "-")}</td></tr>`;
+  });
+  return `<figure class="chart"><figcaption>Your points each week (week number below)</figcaption>
+    <svg viewBox="0 0 ${wdt} ${H + 18}" role="img" aria-label="Your Stableford points by week">${bars}</svg></figure>
+    <details class="more"><summary>Scores by week</summary><table class="wt"><thead><tr><th scope="col">Week</th><th scope="col">Date</th><th scope="col">Points</th></tr></thead><tbody>${rows}</tbody></table></details>`;
+}
+function renderWhimps() {
+  const W = S.whimps;
+  $("w-none").classList.toggle("hide", !!W);
+  $("w-data").classList.toggle("hide", !W);
+  if (!W) return;
+  const total = W.leaderboard.length;
+  $("w-week").textContent = `Week ${W.week ?? "?"}${W.weekDate ? " · " + nice(fromIso(W.weekDate)).replace(/ \d{4}$/, "") : ""}${W.weekPlayers ? ` · ${W.weekPlayers} played` : ""}`;
+  $("w-upd").textContent = `Loaded ${ago(W.updated)}`;
+  const me = W.leaderboard.find(x => isMe(x.name));
+  if (me) {
+    const cut = me.cut || W.cuts?.[me.name] || "";
+    $("w-me").innerHTML = `<p class="big">${ord(me.rank)} <span class="sub" style="display:inline">of ${total}</span> ${moveHtml(me)}</p>
+      <div class="stats">
+        <div><b>${me.total}</b><span>Best-10 total</span></div>
+        <div><b>${me.avg != null ? me.avg.toFixed(1) : "-"}</b><span>Average</span></div>
+        <div><b>${me.games}</b><span>Games</span></div>
+        <div><b>${me.birdies}</b><span>Birdies</span></div>
+        <div><b>${me.halves}</b><span>Half wins</span></div>
+        <div><b>${me.overall}</b><span>Overall wins</span></div>
+      </div>
+      ${cut ? `<p class="warn" style="margin-top:10px">Shots cut next game: ${esc(cut)}</p>` : ""}
+      <p class="sub">Best scores: ${esc(me.best.join(", ") || "-")}</p>
+      ${weekChart(W, me.name)}`;
+  } else $("w-me").innerHTML = `<p class="sub">${esc(meName())} isn't on this week's Leaderboard.</p>`;
+  const showAll = $("w-all").getAttribute("aria-pressed") === "true";
+  const list = showAll ? W.leaderboard : W.leaderboard.filter(x => x.rank <= 10 || isMe(x.name));
+  $("w-lb").innerHTML = list.map(x => `<details class="lb${isMe(x.name) ? " me" : ""}"><summary>
+      <span class="rk">${x.rank}</span><span class="nm">${esc(x.name)} ${moveHtml(x)}<small>${x.games} game${x.games === 1 ? "" : "s"}${x.cut ? ` · cut ${esc(x.cut)}` : ""}</small></span>
+      <span class="tt">${x.total}<small>${x.avg != null ? x.avg.toFixed(1) : ""}</small></span></summary>
+      <p class="sub">Best: ${esc(x.best.join(", ") || "-")} · Birdies ${x.birdies} · Half wins ${x.halves} · Overall wins ${x.overall}</p></details>`).join("");
+  $("w-all").textContent = showAll ? "Show top 10" : `Show all ${total}`;
+  $("w-low").innerHTML = W.lowest.length ? W.lowest.map((x, i) =>
+    `<div class="st"><span class="d ${i === 0 ? "ok" : ""}"></span><div><div class="l">${esc(x.name)} · ${x.score}</div><div class="v">${x.date ? esc(nice(fromIso(x.date))) : ""}</div></div></div>`).join("") : `<p class="sub">No scores yet.</p>`;
+  $("w-low-card").classList.toggle("hide", !W.lowest.length);
+  $("w-ngb-t").textContent = W.ngbTitle || "Nine Green Bottlers";
+  $("w-ngb").innerHTML = W.ngb.slice(0, 10).map(x => `<div class="lbr${isMe(x.name) ? " me" : ""}"><span class="rk">${x.rank}</span><span class="nm">${esc(x.name)}<small>${x.games} games</small></span><span class="tt">${x.total}<small>${x.avg != null ? x.avg.toFixed(1) : ""}</small></span></div>`).join("");
+  $("w-ngb-card").classList.toggle("hide", !W.ngb.length);
+}
+function renderWhimpsHome() {
+  const W = S.whimps, me = W && W.leaderboard.find(x => isMe(x.name));
+  $("h-whimps").classList.toggle("hide", !me);
+  if (me) $("h-whimps-t").innerHTML = `${ord(me.rank)} of ${W.leaderboard.length} · ${me.total} pts ${moveHtml(me)}<br><span class="sub">After week ${W.week ?? "?"}</span>`;
+}
+
 // ---------- wiring
 document.querySelectorAll("#nav button").forEach(b => b.addEventListener("click", () => { show(b.dataset.v); if (b.dataset.v === "book") renderBook(); }));
 $("s-connect").addEventListener("click", connect);
@@ -668,6 +968,9 @@ $("go-home-brand").addEventListener("click", goHome);
 $("n-date").addEventListener("change", () => { $("n-date").dataset.touched = "1"; renderBookNow(); });
 $("n-time").addEventListener("change", () => { $("n-time").dataset.touched = "1"; });
 $("n-go").addEventListener("click", goBookNow);
+$("w-file").addEventListener("change", e => importWhimps(e.target.files[0]));
+$("w-all").addEventListener("click", () => { $("w-all").setAttribute("aria-pressed", $("w-all").getAttribute("aria-pressed") === "true" ? "false" : "true"); renderWhimps(); });
+$("h-whimps-go").addEventListener("click", () => { show("whimps"); renderWhimps(); });
 $("h-refresh").addEventListener("click", () => { $("h-status").innerHTML = '<span class="spin"></span>'; refreshAll(); });
 for (const [box, chips, err] of [["n-golfers", "n-chips", "n-err"], ["b-golfers", "b-chips", "b-err"]]) {
   $(chips).addEventListener("click", e => { const c = e.target.closest(".chip"); if (c) addFromChip(box, chips, err, c.dataset.n); });

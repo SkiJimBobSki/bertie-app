@@ -50,6 +50,18 @@ header .home svg{inline-size:18px;block-size:18px}
 .bk .w{flex:1}
 .bk .when{font-size:13px;color:var(--muted)}
 .warn{color:var(--amber);font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-block-start:4px}
+.chip{border:1px solid var(--line);background:var(--chip);color:var(--green2);border-radius:999px;padding:8px 12px;font-size:14px;font-weight:600}
+.chip::before{content:"+ "}
+textarea{inline-size:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:inherit;font-size:16px;resize:vertical}
+.st{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-block-end:1px solid var(--line)}
+.st:last-of-type{border:0}
+.st .d{flex:none;inline-size:10px;block-size:10px;border-radius:50%;margin-block-start:6px;background:#95a5a6}
+.st .d.ok{background:var(--ok)} .st .d.bad{background:var(--red)} .st .d.warn{background:var(--amber)} .st .d.run{background:var(--gold)}
+.st .l{font-weight:600;font-size:15px}
+.st .v{font-size:14px;color:var(--muted)}
+.bk .cal-add{flex:none;border:1px solid var(--line);background:var(--card);color:var(--green2);border-radius:10px;padding:8px 10px;font-size:13px;font-weight:600}
+.row2{display:flex;gap:10px}.row2 .btn{flex:1}
 main{padding:14px 14px calc(env(safe-area-inset-bottom) + 96px);max-inline-size:640px;margin:0 auto}
 .card{background:var(--card);border-radius:16px;padding:16px;margin-block-end:12px;box-shadow:var(--shadow)}
 .card h2{margin:0 0 10px;font-size:13px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);font-weight:600}
@@ -142,10 +154,17 @@ nav button.on{color:var(--green2)}
       <div class="over"><p class="hi" id="h-hi">Hello James</p><p class="nx" id="h-nx"></p></div>
     </div>
     <div class="card">
+      <h2>Bertie status</h2>
+      <div id="h-status"><span class="spin"></span></div>
+      <div id="h-last" class="hide"></div>
+      <button class="btn secondary" id="h-refresh">Refresh</button>
+    </div>
+    <div class="card">
       <h2>Your bookings</h2>
       <div id="k-list"><span class="spin"></span></div>
       <p class="hint" id="k-upd"></p>
       <button class="btn secondary" id="k-check">Check Golfmanager now</button>
+      <div class="err" id="k-err"></div>
     </div>
     <div class="card">
       <h2>Book now</h2>
@@ -156,7 +175,8 @@ nav button.on{color:var(--green2)}
       <p class="hint" id="n-date-hint"></p>
       <label class="f">Golfers</label>
       <div class="names" id="n-golfers"></div>
-      <p class="hint">Full names as in Golfmanager. Clear a box to book fewer.</p>
+      <div class="chips" id="n-chips"></div>
+      <p class="hint">Full names as in Golfmanager. Clear a box to book fewer, tap a name to add it.</p>
       <button class="btn danger" id="n-go">Book now</button>
       <div class="err" id="n-err"></div>
     </div>
@@ -164,10 +184,7 @@ nav button.on{color:var(--green2)}
       <h2>Next automatic booking</h2>
       <div id="h-next"></div>
     </div>
-    <div class="card">
-      <h2>Latest run</h2>
-      <div id="h-last"><span class="spin"></span></div>
-    </div>
+
     <div class="card">
       <h2>Quick actions</h2>
       <button class="btn secondary" id="h-test">Run a test now</button>
@@ -192,7 +209,8 @@ nav button.on{color:var(--green2)}
       <p class="hint">Bertie also tries times up to 30 minutes either side.</p>
       <label class="f">Golfers</label>
       <div class="names" id="b-golfers"></div>
-      <p class="hint">Full names as in Golfmanager. Clear a box to book fewer.</p>
+      <div class="chips" id="b-chips"></div>
+      <p class="hint">Full names as in Golfmanager. Clear a box to book fewer, tap a name to add it.</p>
       <button class="btn" id="b-go">Run test</button>
       <div class="err" id="b-err"></div>
     </div>
@@ -219,6 +237,9 @@ nav button.on{color:var(--green2)}
       <h2>Weekly golfers</h2>
       <div id="c-golfers"></div>
       <p class="hint">Full names exactly as in Golfmanager. Leave a box empty to book fewer.</p>
+      <label class="f" for="c-partners">Other playing partners (one per line)</label>
+      <textarea id="c-partners" rows="4" autocapitalize="words" placeholder="e.g. Paul Smith"></textarea>
+      <p class="hint">They appear as quick-add names when you book.</p>
       <label class="f" for="c-time">Preferred tee time</label>
       <input id="c-time" type="time" step="480">
       <p class="hint" id="c-alt"></p>
@@ -228,6 +249,9 @@ nav button.on{color:var(--green2)}
     <div class="card">
       <h2>Connection</h2>
       <p class="sub" id="c-conn"></p>
+      <label class="f" for="c-exp">Access key expires on</label>
+      <input id="c-exp" type="date">
+      <p class="hint" id="c-exp-hint">Shown on GitHub next to the key. Bertie warns you 30 days before.</p>
       <button class="btn secondary" id="c-open">Open in GitHub</button>
       <button class="btn danger" id="c-logout">Disconnect this iPhone</button>
     </div>
@@ -281,6 +305,8 @@ async function gh(path, opts = {}) {
   const headers = { Authorization: `Bearer ${S.token}`, Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28" };
   if (opts.body) headers["Content-Type"] = "application/json";
   const r = await fetch(`https://api.github.com/repos/${S.owner}/${S.repo}${path}`, { ...opts, headers, cache: "no-store" });
+  const exp = r.headers.get("github-authentication-token-expiration");
+  if (exp && !S.keyExp) { const m = exp.match(/\d{4}-\d{2}-\d{2}/); if (m) S.keyExp = m[0]; }
   if (!r.ok) {
     let m = r.statusText; try { m = (await r.json()).message || m; } catch (e) { /* no body */ }
     if (r.status === 401) m = "The access key was refused - it may have expired.";
@@ -311,9 +337,11 @@ async function loadBookings() { // bookings.json is written by Bertie after each
   }
 }
 async function loadRuns() {
-  const r = await gh(`/actions/workflows/${WF}/runs?per_page=12`);
+  const r = await gh(`/actions/workflows/${WF}/runs?per_page=30`);
   S.runs = r.workflow_runs || [];
-  await Promise.all(S.runs.slice(0, 8).map(async run => {
+  const want = new Set(S.runs.slice(0, 8));
+  for (const k of ["weekly", "check"]) { const x = S.runs.find(run => runKind(run) === k && run.status === "completed"); if (x) want.add(x); }
+  await Promise.all([...want].map(async run => {
     if (run.status !== "completed") return;
     try {
       const jobs = await gh(`/actions/runs/${run.id}/jobs`);
@@ -344,18 +372,96 @@ function runBadge(run) {
   if (run.conclusion === "cancelled") return ["grey", "×"];
   return ["ok", "✓"];
 }
+function runKind(run) {
+  const t = run.display_title || "";
+  if (run.event === "schedule") return /sign-in check/i.test(t) ? "check" : "weekly";
+  const [mode, when] = t.split(" ");
+  if (mode === "bookings") return "bookings";
+  if (when === "midnight") return mode === "live" ? "midnight" : "midnight-test";
+  return mode === "live" ? "book" : "test";
+}
+function runLabel(run) {
+  const k = runKind(run), [, , date, time] = (run.display_title || "").split(" ");
+  const what = date ? `${nice(fromIso(date)).replace(/ \d{4}$/, "")}${time ? " " + time : ""}` : "";
+  return { weekly: "Weekly booking", check: "Friday sign-in check", bookings: "Bookings check",
+    midnight: `Midnight booking ${what}`, "midnight-test": `Midnight test ${what}`,
+    book: `Book now ${what}`, test: `Test ${what}` }[k].trim();
+}
 function runHtml(run) {
   const [cls, sym] = runBadge(run);
-  const title = run._result?.title || (run.event === "schedule" ? "Weekly booking" : (run.display_title || "Bertie"));
+  const title = run._result?.title || runLabel(run);
   let msg = run._result?.message || "";
   if (run.status !== "completed") msg = run.status === "queued" ? "Waiting for GitHub to start it" : "Running now - the result will appear here";
   else if (!msg) msg = run.conclusion === "success" ? "Finished" : "Did not finish - open the run for details";
   return `<div class="run"><div class="dot ${cls}">${sym}</div><div style="flex:1">
     <div class="t">${esc(title)}</div><div class="m">${esc(msg)}</div>
-    <div class="m">${esc(run.event === "schedule" ? "Weekly" : run.display_title || "")} · ${esc(ago(run.created_at))} · <a href="${esc(run.html_url)}" target="_blank" rel="noopener">Open</a></div>
+    <div class="m">${esc(runLabel(run))} · ${esc(ago(run.created_at))} · <a href="${esc(run.html_url)}" target="_blank" rel="noopener">Open</a></div>
   </div></div>`;
 }
 function golfersOf(cfg) { return (cfg?.players || []).map(p => p.name); }
+function partnersOf(cfg) { // weekly golfers first, then other partners, no repeats
+  const out = [], seen = new Set();
+  for (const n of [...golfersOf(cfg), ...(cfg?.partners || [])]) {
+    const k = String(n).trim().toLowerCase(); if (k && !seen.has(k)) { seen.add(k); out.push(String(n).trim()); }
+  }
+  return out;
+}
+function renderChips(boxId, chipsId) {
+  const inBox = new Set(namesIn(boxId).map(n => n.toLowerCase()));
+  const free = partnersOf(S.cfg).filter(n => !inBox.has(n.toLowerCase()));
+  $(chipsId).innerHTML = free.map(n => `<button type="button" class="chip" data-n="${esc(n)}" aria-label="Add ${esc(n)}">${esc(n)}</button>`).join("");
+}
+function addFromChip(boxId, chipsId, errId, name) {
+  const empty = [...document.querySelectorAll(`#${boxId} input`)].find(i => !i.value.trim());
+  if (!empty) { $(errId).textContent = "All 4 places are full - clear a box first."; return; }
+  $(errId).textContent = ""; empty.value = name; renderChips(boxId, chipsId);
+}
+function inReleaseWindow(now = new Date()) { // Fri 23:50 - Sat 00:05: the weekly booking is running
+  const m = now.getHours() * 60 + now.getMinutes();
+  return (now.getDay() === 5 && m >= 23 * 60 + 50) || (now.getDay() === 6 && m < 5);
+}
+const BUSY = "The weekly booking is running (Friday 23:50 to 00:05). Try again after 00:05.";
+function icsFor(b) {
+  const [y, mo, d] = b.date.split("-"), [h, mi] = b.time.split(":").map(Number);
+  const end = new Date(+y, +mo - 1, +d, h, mi + 270);
+  const t = x => `${x.getFullYear()}${String(x.getMonth() + 1).padStart(2, "0")}${String(x.getDate()).padStart(2, "0")}T${String(x.getHours()).padStart(2, "0")}${String(x.getMinutes()).padStart(2, "0")}00`;
+  const stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d+/, "");
+  return ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Bertie//Golf//EN", "BEGIN:VEVENT",
+    `UID:bertie-${b.date}-${b.time.replace(":", "")}@winterhill`, `DTSTAMP:${stamp}`,
+    `DTSTART:${t(new Date(+y, +mo - 1, +d, h, mi))}`, `DTEND:${t(end)}`,
+    "SUMMARY:Golf - Winter Hill", "LOCATION:Winter Hill Golf Club", "DESCRIPTION:Booked by Bertie",
+    "BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:Golf tomorrow", "TRIGGER:-PT12H", "END:VALARM",
+    "END:VEVENT", "END:VCALENDAR"].join("\r\n");
+}
+function addToCalendar(b) {
+  const a = document.createElement("a");
+  a.href = "data:text/calendar;charset=utf-8," + encodeURIComponent(icsFor(b));
+  a.download = `golf-${b.date}.ics`;
+  document.body.appendChild(a); a.click(); a.remove();
+}
+function statusRow(cls, label, value) {
+  return `<div class="st"><span class="d ${cls}"></span><div><div class="l">${esc(label)}</div><div class="v">${esc(value)}</div></div></div>`;
+}
+function renderStatus() {
+  const rows = [];
+  const live = S.runs.filter(r => r.status !== "completed");
+  for (const r of live) rows.push(statusRow("run", `Running: ${runLabel(r)}`, r.status === "queued" ? "Waiting for GitHub to start it" : `Started ${ago(r.run_started_at || r.created_at)}`));
+  const wk = S.runs.find(r => runKind(r) === "weekly" && r.status === "completed");
+  if (wk) { const [c] = runBadge(wk); rows.push(statusRow(c === "ok" ? "ok" : c === "grey" ? "" : c, "Last weekly booking", `${wk._result?.title?.replace(/^Bertie:?\s*/, "") || (wk.conclusion === "success" ? "Finished" : "Did not finish")} · ${ago(wk.created_at)}`)); }
+  else rows.push(statusRow("", "Last weekly booking", "None yet - the first is this Friday night"));
+  const ck = S.runs.find(r => runKind(r) === "check" && r.status === "completed");
+  if (ck) rows.push(statusRow(ck.conclusion === "success" ? "ok" : "bad", "Friday sign-in check", `${ck.conclusion === "success" ? "Signed in OK" : "FAILED - check the Golfmanager password"} · ${ago(ck.created_at)}`));
+  else rows.push(statusRow("", "Friday sign-in check", "Runs every Friday at 17:13"));
+  const exp = S.keyExp || localStorage.getItem("bertie-exp") || "";
+  if (exp) {
+    const days = daysTo(exp);
+    rows.push(statusRow(days < 0 ? "bad" : days <= 30 ? "warn" : "ok", "Access key",
+      days < 0 ? "EXPIRED - make a new one on GitHub" : `Expires ${nice(fromIso(exp))}${days <= 30 ? ` - renew within ${days} day${days === 1 ? "" : "s"}` : ""}`));
+  } else rows.push(statusRow("", "Access key", "Expiry date unknown - add it in Settings"));
+  $("h-status").innerHTML = rows.join("");
+  clearTimeout(S.liveTimer);
+  if (live.length) S.liveTimer = setTimeout(() => refreshAll(true), 15000); // follow a run until it finishes
+}
 function nameBoxes(id) { // four editable name boxes, filled with the weekly golfers
   const box = $(id); if (box.dataset.done) return;
   const names = golfersOf(S.cfg);
@@ -381,7 +487,8 @@ function renderBookings() {
     const d = fromIso(b.date), n = daysTo(b.date);
     return `<div class="bk"><div class="cal"><small>${esc(MONTHS[d.getMonth()])}</small><b>${d.getDate()}</b></div>
       <div class="w"><div class="t" style="font-weight:600">${esc(DAYS[d.getDay()])} ${d.getDate()} ${esc(MONTHS[d.getMonth()])} · ${esc(b.time)}</div>
-      <div class="when">${n === 0 ? "Today" : n === 1 ? "Tomorrow" : `In ${n} days`} · ${esc(rateFor(d).replace("Member - 18H - ", ""))}</div></div></div>`;
+      <div class="when">${n === 0 ? "Today" : n === 1 ? "Tomorrow" : `In ${n} days`} · ${esc(rateFor(d).replace("Member - 18H - ", ""))}</div></div>
+      <button type="button" class="cal-add" data-d="${esc(b.date)}" data-t="${esc(b.time)}" aria-label="Add ${esc(nice(d))} to Calendar">+ Calendar</button></div>`;
   }).join("") : `<p class="sub">${S.bookings.missing ? "Not checked yet - tap Check Golfmanager now." : "No upcoming bookings."}</p>`;
   $("k-upd").textContent = S.bookings.updated ? `Checked ${ago(S.bookings.updated)}` : "";
   const nx = list[0];
@@ -396,7 +503,7 @@ function renderBookNow() {
   const have = v && upcoming().find(b => b.date === v);
   $("n-date-hint").innerHTML = v ? `${esc(nice(fromIso(v)))} · ${esc(rateFor(fromIso(v)))}` +
     (have ? ` · <span class="warn">already booked at ${esc(have.time)}</span>` : ` · bookable up to ${esc(nice(last))}`) : "";
-  nameBoxes("n-golfers");
+  nameBoxes("n-golfers"); renderChips("n-golfers", "n-chips");
 }
 
 function renderHome() {
@@ -432,7 +539,7 @@ function renderBook() {
   $("b-when-hint").textContent = S.when === "now"
     ? "Starts in about a minute; the result arrives 2-4 minutes later."
     : "Signs in at 23:55 tonight and books at 00:00:01. Start it after 18:30.";
-  nameBoxes("b-golfers");
+  nameBoxes("b-golfers"); renderChips("b-golfers", "b-chips");
   document.querySelectorAll("#b-mode button").forEach(b => b.classList.toggle("on", b.dataset.v === S.mode));
   document.querySelectorAll("#b-mode button").forEach(b => b.classList.toggle("live", b.dataset.v === "live"));
   document.querySelectorAll("#b-when button").forEach(b => b.classList.toggle("on", b.dataset.v === S.when));
@@ -450,12 +557,16 @@ function renderSettings() {
   $("c-time").value = c.preferred_time || "08:48";
   $("c-alt").textContent = "Then tries: " + altTimes($("c-time").value).join(", ");
   $("c-conn").textContent = `${S.owner}/${S.repo} (${S.branch})`;
+  if (document.activeElement !== $("c-partners")) $("c-partners").value = (c.partners || []).join("\n");
+  const exp = S.keyExp || localStorage.getItem("bertie-exp") || "";
+  $("c-exp").value = exp; $("c-exp").disabled = !!S.keyExp;
+  if (S.keyExp) $("c-exp-hint").textContent = "Read from GitHub automatically.";
 }
 async function refreshAll(quiet) {
   try {
     await Promise.all([loadConfig(), loadRuns(), loadBookings()]);
-    renderHome(); renderBookings(); renderBookNow(); renderHistory(); renderSettings(); renderBook();
-  } catch (e) { if (!quiet) toast(e.message); $("h-last").innerHTML = `<p class="err">${esc(e.message)}</p>`; }
+    renderHome(); renderStatus(); renderBookings(); renderBookNow(); renderHistory(); renderSettings(); renderBook();
+  } catch (e) { if (!quiet) toast(e.message); $("h-status").innerHTML = `<p class="err">${esc(e.message)}</p>`; }
 }
 function pollSoon() { [4000, 12000, 30000, 60000, 120000, 200000, 300000].forEach(ms => setTimeout(() => refreshAll(true), ms)); }
 
@@ -484,6 +595,7 @@ async function runNow(inputs, label) {
 }
 async function goBook() {
   $("b-err").textContent = "";
+  if (S.when === "now" && inReleaseWindow() && S.cfg?.enabled !== false) { $("b-err").textContent = BUSY; return; }
   const chosen = namesIn("b-golfers");
   if (!chosen.length) { $("b-err").textContent = "Enter at least one golfer."; return; }
   const date = $("b-date").value, time = $("b-time").value;
@@ -501,6 +613,7 @@ async function goBook() {
 }
 async function goBookNow() {
   $("n-err").textContent = "";
+  if (inReleaseWindow() && S.cfg?.enabled !== false) { $("n-err").textContent = BUSY; return; }
   const date = $("n-date").value, time = $("n-time").value || "08:48", names = namesIn("n-golfers");
   const today = iso(new Date()), last = iso(addDays(new Date(), S.cfg?.days_ahead ?? 21));
   if (!date) { $("n-err").textContent = "Choose a play date."; return; }
@@ -537,6 +650,8 @@ async function saveSettings() {
     S.cfg.players = names.map(n => old[n.toLowerCase()] || { name: n });
     S.cfg.number_of_players = names.length;
     S.cfg.preferred_time = t; S.cfg.alternative_times = altTimes(t);
+    const weekly = new Set(names.map(n => n.toLowerCase()));
+    S.cfg.partners = [...new Set($("c-partners").value.split("\n").map(n => n.trim().replace(/\s+/g, " ")).filter(n => n && !weekly.has(n.toLowerCase())))];
     await saveConfig("Bertie: settings updated (iPhone)");
     $("b-golfers").dataset.done = ""; $("n-golfers").dataset.done = "";
     toast("Settings saved"); renderHome(); renderBookNow(); renderSettings(); renderBook();
@@ -553,13 +668,25 @@ $("go-home-brand").addEventListener("click", goHome);
 $("n-date").addEventListener("change", () => { $("n-date").dataset.touched = "1"; renderBookNow(); });
 $("n-time").addEventListener("change", () => { $("n-time").dataset.touched = "1"; });
 $("n-go").addEventListener("click", goBookNow);
+$("h-refresh").addEventListener("click", () => { $("h-status").innerHTML = '<span class="spin"></span>'; refreshAll(); });
+for (const [box, chips, err] of [["n-golfers", "n-chips", "n-err"], ["b-golfers", "b-chips", "b-err"]]) {
+  $(chips).addEventListener("click", e => { const c = e.target.closest(".chip"); if (c) addFromChip(box, chips, err, c.dataset.n); });
+  $(box).addEventListener("input", () => renderChips(box, chips));
+}
+$("k-list").addEventListener("click", e => { const c = e.target.closest(".cal-add"); if (c) addToCalendar({ date: c.dataset.d, time: c.dataset.t }); });
+$("c-exp").addEventListener("change", () => { const v = $("c-exp").value; if (v) localStorage.setItem("bertie-exp", v); else localStorage.removeItem("bertie-exp"); renderStatus(); });
 $("k-check").addEventListener("click", async () => {
+  $("k-err").textContent = "";
+  if (inReleaseWindow() && S.cfg?.enabled !== false) { $("k-err").textContent = BUSY; return; }
   $("k-check").disabled = true;
   try {
     await dispatch({ mode: "bookings", when: "now", date: "", time: "", players: "" });
     toast("Checking Golfmanager - the list updates in about 2-3 minutes");
     pollSoon();
-  } catch (e) { toast(/mode|input|Unexpected/i.test(e.message) ? "Update bertie.yml in GitHub first (see the set-up note)" : e.message); }
+  } catch (e) {
+    const old = /not in the list of allowed values|Unexpected inputs/i.test(e.message);
+    $("k-err").textContent = old ? `GitHub is still using the old bertie.yml (it said: ${e.message})` : `GitHub said: ${e.message}`;
+  }
   setTimeout(() => { $("k-check").disabled = false; }, 4000);
 });
 $("h-test").addEventListener("click", () => runNow({ mode: "test", when: "now", date: "", time: "", players: "" }, "Test"));
